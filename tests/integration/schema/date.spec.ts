@@ -175,6 +175,10 @@ test.group('VineDate', () => {
       { created_at: 'hello 2024' },
       { created_at: '2024-02-30' },
       { created_at: '2024-02-30T00:01:00+14:00' },
+      { created_at: '2024-02-29T' },
+      { created_at: '2024-02-29\t12:00:00' },
+      { created_at: '2024-02-29T24:00.01' },
+      { created_at: '2024-02-29T24:00:01Z' },
       { created_at: '2024-13-01' },
       { created_at: '1' },
     ])
@@ -195,6 +199,7 @@ test.group('VineDate', () => {
   test('allow ISO 8601 timestamp {created_at}')
     .with([
       { created_at: '2024-02-29T00:01:00+14:00', expected: '2024-02-28T10:01:00.000Z' },
+      { created_at: '2024-02-29T24:00:00+01:00', expected: '2024-02-29T23:00:00.000Z' },
       { created_at: '0001-02-28T00:00:00Z', expected: '0001-02-28T00:00:00.000Z' },
     ])
     .run(async ({ assert }, { created_at, expected }) => {

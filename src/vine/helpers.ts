@@ -79,14 +79,26 @@ dayjs.extend(isSameOrBefore)
  * zeros (validatorjs/validator.js#2517).
  */
 function isValidISODate(value: string) {
+  // A time separator must be a T or a space followed by an hour.
+  if (/[^\S ]|[T ](?!\d{2})/.test(value)) {
+    return false
+  }
+
+  // validator accepts 24:00.01 but rejects 24:00:00. Check end-of-day
+  // syntax here and let Day.js parse the original value for the rollover.
+  const timestamp = value.replace(/[T ]24(:?00)(?:\1)?(?:[.,]0+)?(?=$|[zZ+-])/, 'T00:00')
+  if (/[T ]24/.test(timestamp)) {
+    return false
+  }
+
   const date = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(value)
   if (!date) {
-    return isISO8601.default(value, { strict: true })
+    return isISO8601.default(timestamp, { strict: true })
   }
 
   const [, year, month, day] = date
   return (
-    isISO8601.default(value) && new Date(`${year}-${month}-${day}`).getUTCDate() === Number(day)
+    isISO8601.default(timestamp) && new Date(`${year}-${month}-${day}`).getUTCDate() === Number(day)
   )
 }
 
