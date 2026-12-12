@@ -20,6 +20,7 @@ import isEmail from 'validator/lib/isEmail.js'
 import isAlpha from 'validator/lib/isAlpha.js'
 import isLatLong from 'validator/lib/isLatLong.js'
 import isDecimal from 'validator/lib/isDecimal.js'
+import isISO8601 from 'validator/lib/isISO8601.js'
 import isHexColor from 'validator/lib/isHexColor.js'
 import isCreditCard from 'validator/lib/isCreditCard.js'
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter.js'
@@ -71,6 +72,23 @@ export const ULID = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/
 dayjs.extend(customParseFormat)
 dayjs.extend(isSameOrAfter)
 dayjs.extend(isSameOrBefore)
+
+/**
+ * Check the calendar day before applying any time zone offset. Keep the
+ * four-digit year intact because validator's strict check drops leading
+ * zeros (validatorjs/validator.js#2517).
+ */
+function isValidISODate(value: string) {
+  const date = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(value)
+  if (!date) {
+    return isISO8601.default(value, { strict: true })
+  }
+
+  const [, year, month, day] = date
+  return (
+    isISO8601.default(value) && new Date(`${year}-${month}-${day}`).getUTCDate() === Number(day)
+  )
+}
 
 /**
  * Collection of utility helpers used across the Vine validation library.
@@ -370,10 +388,14 @@ export const helpers = {
     }
 
     /**
-     * If datetime is invalid and the ISO format is allowed,
-     * then we reattempt to parse the date without formats
+     * Check ISO strings before falling back to Day.js, which otherwise
+     * accepts non-ISO strings and rolls invalid dates into the next month.
      */
-    if (!dateTime.isValid() && isISOAllowed) {
+    if (
+      !dateTime.isValid() &&
+      isISOAllowed &&
+      (typeof value !== 'string' || isValidISODate(value))
+    ) {
       dateTime = dayjs(value)
     }
 

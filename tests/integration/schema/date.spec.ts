@@ -170,6 +170,42 @@ test.group('VineDate', () => {
     )
   })
 
+  test('reject {created_at} when only ISO 8601 dates are allowed')
+    .with([
+      { created_at: 'hello 2024' },
+      { created_at: '2024-02-30' },
+      { created_at: '2024-02-30T00:01:00+14:00' },
+      { created_at: '2024-13-01' },
+      { created_at: '1' },
+    ])
+    .run(async ({ assert }, data) => {
+      const schema = vine.object({
+        created_at: vine.date({ formats: ['iso8601'] }),
+      })
+
+      await assert.validationErrors(vine.validate({ schema, data }), [
+        {
+          field: 'created_at',
+          message: 'The created_at field must be a datetime value',
+          rule: 'date',
+        },
+      ])
+    })
+
+  test('allow ISO 8601 timestamp {created_at}')
+    .with([
+      { created_at: '2024-02-29T00:01:00+14:00', expected: '2024-02-28T10:01:00.000Z' },
+      { created_at: '0001-02-28T00:00:00Z', expected: '0001-02-28T00:00:00.000Z' },
+    ])
+    .run(async ({ assert }, { created_at, expected }) => {
+      const schema = vine.object({
+        created_at: vine.date({ formats: ['iso8601'] }),
+      })
+
+      const result = await vine.validate({ schema, data: { created_at } })
+      assert.equal(result.created_at.toISOString(), expected)
+    })
+
   test('allow ISO 8601 date', async ({ assert }) => {
     const schema = vine.object({
       created_at: vine.date({ formats: ['iso8601'] }),
