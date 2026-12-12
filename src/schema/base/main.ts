@@ -217,16 +217,19 @@ export class MetaModifier<
 }
 
 /**
- * Modifies the schema type to allow undefined values in addition to the
- * original schema type. This is useful for form fields that may not be
- * present in the submitted data.
+ * Allows an object field to be missing, `undefined`, or `null`. The validated
+ * output omits the field in all three cases. Use `nullable().optional()`
+ * to preserve an explicit `null`.
  *
  * @template Schema - The underlying schema type to modify
  *
  * @example
- * const schema = vine.string().optional()
- * // Accepts: "hello", undefined
- * // Rejects: null (unless also nullable), 123
+ * const validator = vine.create({
+ *   tags: vine.array(vine.string()).optional(),
+ *   links: vine.array(vine.string()).nullable().optional(),
+ * })
+ * await validator.validate({ tags: null, links: null }) // { links: null }
+ * await validator.validate({ tags: undefined, links: undefined }) // {}
  */
 export class OptionalModifier<Schema extends ConstructableSchema<any, any, any>>
   extends ConditionalValidations

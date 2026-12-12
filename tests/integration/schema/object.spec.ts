@@ -72,6 +72,25 @@ test.group('VineObject | flat object', () => {
     await assert.validationOutput(vine.validate({ schema, data }), data)
   })
 
+  test('preserve null only for nullable optional fields', async ({ assert }) => {
+    const validator = vine.create({
+      name: vine.string().optional(),
+      bio: vine.string().nullable().optional(),
+      tags: vine.array(vine.string()).optional(),
+      links: vine.array(vine.string()).nullable().optional(),
+    })
+
+    await assert.validationOutput(validator.validate({}), {})
+    await assert.validationOutput(
+      validator.validate({ name: undefined, bio: undefined, tags: undefined, links: undefined }),
+      {}
+    )
+    await assert.validationOutput(
+      validator.validate({ name: null, bio: null, tags: null, links: null }),
+      { bio: null, links: null }
+    )
+  })
+
   test('drop unknown properties', async ({ assert }) => {
     const schema = vine.object({
       username: vine.string(),
