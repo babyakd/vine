@@ -79,8 +79,8 @@ dayjs.extend(isSameOrBefore)
  * zeros (validatorjs/validator.js#2517).
  */
 function isValidISODate(value: string) {
-  // A time separator must be a T or a space followed by an hour.
-  if (/[^\S ]|[T ](?!\d{2})/.test(value)) {
+  // Require an hour after the separator and reject incomplete offsets.
+  if (/[^\S ]|[T ](?!\d{2})|:$/.test(value)) {
     return false
   }
 
@@ -395,6 +395,10 @@ export const helpers = {
      */
     if (isTimestampAllowed && !Number.isNaN(valueAsNumber)) {
       dateTime = dayjs(valueAsNumber)
+    } else if (isISOAllowed && Array.isArray(formats)) {
+      // Day.js would parse the "s" in Vine's ISO marker as seconds.
+      const patterns = formats.filter((pattern) => pattern !== 'iso8601')
+      dateTime = patterns.length ? dayjs(value, patterns, true) : dayjs(null)
     } else {
       dateTime = dayjs(value, formats, true)
     }

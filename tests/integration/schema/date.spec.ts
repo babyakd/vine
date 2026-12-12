@@ -173,6 +173,8 @@ test.group('VineDate', () => {
   test('reject {created_at} when only ISO 8601 dates are allowed')
     .with([
       { created_at: 'hello 2024' },
+      { created_at: 'i1o8601' },
+      { created_at: '2024-02-29 22:00:00+00:' },
       { created_at: '2024-02-30' },
       { created_at: '2024-02-30T00:01:00+14:00' },
       { created_at: '2024-02-29T' },
